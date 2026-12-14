@@ -522,18 +522,29 @@ jobs:
         with:
           name: projeto
           path: smartai
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
         with:
-          gradle-version: 8.9
-      - name: Gerar o apk
+          cmdline-tools-version: 11076708
+
+      - name: Dar permissão e gerar o APK
         working-directory: smartai/android
-        run: gradle assembleDebug --no-daemon
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: smartai-android
           path: smartai/android/app/build/outputs/apk/debug/*.apk
+          
